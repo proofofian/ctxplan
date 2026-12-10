@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctxplan"
+version = "0.1.0"
+description = "Plan contextuality experiments: expected witness values, events needed, run time, and post-selection checks"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Ian Staley" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+
+[project.scripts]
+ctxplan = "ctxplan.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["ctxplan*"]
