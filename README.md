@@ -93,6 +93,22 @@ Post-selecting on the KCBS state reproduces the full quantum value S = -3.944 ev
 
 [examples/pruning_as_rendering.md](examples/pruning_as_rendering.md) applies `ctxplan` to the KCBS protocol proposed in Staley, "Pruning as Rendering" (aiXiv 260519.000007, 2026). The check finds that the stated run times are inconsistent with the stated rate, and it shows which bins of the proposed sweep carry the information.
 
+## What a web version could look like
+
+These are concept mockups of a web front end for ctxplan; the package itself runs from the command line. Every number in them comes from ctxplan's own model and matches what the commands above print.
+
+Plan: pick a published experiment or describe your own setup, and see the witness value, the events needed and the run time update together.
+
+<img src="docs/ui-plan.png" alt="Concept mockup: planning screen with setup inputs, expected S, events needed and run time" width="820">
+
+Check a claim: test a stated "N events in T minutes" against the rate the setup delivers, using the worked example's numbers.
+
+<img src="docs/ui-check.png" alt="Concept mockup: claim check showing a setup 180 times faster than the claim" width="820">
+
+Bin sweep: see which bins of a deviation curve carry the information and where the run time goes, with the post-selection warning.
+
+<img src="docs/ui-sweep.png" alt="Concept mockup: bin sweep where the last bin takes 99 percent of the time" width="820">
+
 ## Limits
 
 - The qutrit model is ideal apart from the chosen noise channel. Real setups add effects such as imperfect compatibility between sequential measurements. Those can be approximated through the noise strength, but they are not modelled from first principles.
