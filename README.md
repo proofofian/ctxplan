@@ -6,6 +6,60 @@ Plan a contextuality experiment before you build it.
 
 It is a small, pure-Python package (NumPy only; Matplotlib optional for plots), MIT licensed, with no hardware or paid services needed.
 
+## Architecture
+
+Every command goes through `__main__.py`, which parses the options, applies a preset if one is named, and calls the planner modules. `plan.py` handles each noise bin: it applies the noise channel to the ideal state, asks `CycleWitness` for the correlators and the post-selection kept fraction, and uses `stats.py` and `rates.py` to turn those into events and run time. `check` uses only the rate model, and `deviation` builds its bins from the erfc curve in `ansatz.py`.
+
+```mermaid
+flowchart LR
+    subgraph IN["Inputs"]
+        OPTS["Setup options<br/>--n, --noise, --channel, --final,<br/>--rate, --eff, --duty, --overhead, --alloc"]
+        SEL["--preset name"]
+        CLAIM["Claim to check<br/>--events, --seconds, --kept"]
+        CURVE["Deviation curve<br/>--K, --dbar, --width, --paired"]
+    end
+
+    CLI["__main__.py<br/>ctxplan plan, check, deviation,<br/>plot, presets"]
+
+    subgraph MODS["Planner modules"]
+        PRE["presets.py<br/>PRESETS, equivalent_noise"]
+        PLAN["plan.py<br/>sweep, plan_bin, crossover,<br/>postselection_baseline"]
+        NOISE["noise.py<br/>depolarize, dephase"]
+        WIT["witness.py<br/>CycleWitness: bounds, ideal state,<br/>correlators and kept fraction"]
+        SEQ["sequential.py<br/>context_distribution:<br/>Lueders rule, ABL post-selection"]
+        STATS["stats.py<br/>sigma, allocation, events_needed"]
+        RATES["rates.py<br/>Setup.event_rate, runtime_s,<br/>implied_rate_hz"]
+        ANS["ansatz.py<br/>erfc_curve, symmetric_correlators"]
+    end
+
+    subgraph OUT["Outputs"]
+        TABLE["Per-bin table: S, kept, events,<br/>sigma, k, run time, or --json"]
+        WARN["Post-selection warning"]
+        VERDICT["check: consistent or not<br/>exit code 0 or 1"]
+        PNG["plot: PNG of S and run time"]
+    end
+
+    OPTS --> CLI
+    SEL --> CLI
+    CLAIM --> CLI
+    CURVE --> CLI
+    CLI -- "--preset" --> PRE
+    PRE -- "crossover" --> PLAN
+    CLI -- "plan, plot" --> PLAN
+    PLAN --> NOISE
+    PLAN --> WIT
+    WIT --> SEQ
+    PLAN --> STATS
+    PLAN --> RATES
+    CLI -- "check" --> RATES
+    CLI -- "deviation" --> ANS
+    CLI -- "deviation" --> STATS
+    CLI --> TABLE
+    CLI --> WARN
+    CLI --> VERDICT
+    CLI --> PNG
+```
+
 ## What it models
 
 The witness is the odd n-cycle noncontextuality inequality. KCBS (Klyachko, Can, Binicioglu and Shumovsky, 2008) is the n = 5 case:
